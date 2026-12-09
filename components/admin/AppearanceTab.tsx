@@ -16,14 +16,16 @@ import {
   Type,
   Upload,
 } from "lucide-react";
-import { StageFrame } from "@/components/stage/StageFrame";
+import { HudCorners, StageFrame } from "@/components/stage/StageFrame";
 import { StageHeaderHero } from "@/components/stage/StageHeaderHero";
 import { StageTimerBox } from "@/components/stage/StageTimerBox";
 import {
   DEFAULT_SETTINGS,
   FONT_OPTIONS,
   THEME_PRESETS,
+  getCardTextColor,
   getFontCss,
+  isLightHexColor,
 } from "@/lib/defaults";
 import { deleteContestAssetByUrl, uploadContestAsset } from "@/lib/supabase";
 import type { ContestSettings, FontFamilyName } from "@/lib/types";
@@ -80,7 +82,11 @@ function StageLivePreview({
           transform: `scale(${scale})`,
         }}
       >
-        <StageFrame settings={settings} preview>
+        <StageFrame
+          settings={settings}
+          preview
+          showHudVector={view === "home" || view === "packages"}
+        >
           {view === "home" && (
             <div className="flex-1 flex flex-col items-center justify-center gap-10 px-10">
               <StageHeaderHero settings={settings} />
@@ -227,19 +233,23 @@ function StageLivePreview({
               </div>
 
               <div
-                className="rounded-3xl border-2 px-8 py-7 text-center"
+                className="relative rounded-2xl px-8 py-7 text-center"
                 style={{
-                  backgroundColor: `${settings.card_color}e0`,
-                  borderColor: `${settings.accent_color}55`,
+                  backgroundColor: isLightHexColor(settings.card_color)
+                    ? settings.card_color
+                    : `${settings.card_color}eb`,
+                  border: `1.5px solid ${settings.accent_color}`,
+                  boxShadow: `0 0 32px ${settings.accent_color}29, inset 0 0 24px ${settings.accent_color}14`,
                 }}
               >
+                <HudCorners color={settings.accent_color} />
                 <p
                   className="leading-snug"
                   style={{
                     fontFamily: getFontCss(settings.body_font),
                     fontSize: `${settings.question_size}px`,
                     fontWeight: settings.question_weight,
-                    color: settings.text_color,
+                    color: getCardTextColor(settings),
                   }}
                 >
                   Ứng dụng định danh điện tử quốc gia do Bộ Công an phát triển
@@ -256,23 +266,28 @@ function StageLivePreview({
                 ].map((opt) => (
                   <div
                     key={opt.k}
-                    className="flex items-center gap-4 rounded-2xl border-2 px-5 py-4"
+                    className="flex items-center gap-4 rounded-2xl px-5 py-4"
                     style={{
-                      backgroundColor: opt.correct
-                        ? "rgba(6, 95, 70, 0.9)"
-                        : `${settings.card_color}cc`,
-                      borderColor: opt.correct
-                        ? "#34d399"
-                        : "rgba(255,255,255,0.18)",
+                      background: opt.correct
+                        ? "linear-gradient(135deg, rgba(4, 92, 66, 0.96), rgba(5, 130, 92, 0.98))"
+                        : isLightHexColor(settings.card_color)
+                          ? "#f8fafc"
+                          : `linear-gradient(135deg, ${settings.card_color}e0 0%, #020617f0 100%)`,
+                      border: opt.correct
+                        ? "2px solid #34d399"
+                        : `1.5px solid ${settings.accent_color}75`,
+                      boxShadow: opt.correct
+                        ? "0 0 32px rgba(16, 185, 129, 0.55)"
+                        : "0 10px 24px rgba(0,0,0,0.4)",
                     }}
                   >
                     <span
                       className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-extrabold"
                       style={{
-                        backgroundColor: opt.correct
+                        background: opt.correct
                           ? "#10b981"
-                          : `${settings.accent_color}25`,
-                        color: opt.correct ? "#022c22" : settings.accent_color,
+                          : `linear-gradient(135deg, ${settings.accent_color} 0%, #0284c7 100%)`,
+                        color: opt.correct ? "#022c22" : "#020617",
                         fontFamily: getFontCss(settings.heading_font),
                       }}
                     >
@@ -284,7 +299,9 @@ function StageLivePreview({
                         fontFamily: getFontCss(settings.body_font),
                         fontSize: `${settings.option_size}px`,
                         fontWeight: settings.option_weight,
-                        color: settings.text_color,
+                        color: opt.correct
+                          ? "#ffffff"
+                          : getCardTextColor(settings),
                       }}
                     >
                       {opt.text}
@@ -328,17 +345,23 @@ function StageLivePreview({
               </div>
 
               <div
-                className="flex-1 rounded-3xl border-2 p-8 flex flex-col justify-center gap-4"
+                className="relative flex-1 rounded-2xl p-8 flex flex-col justify-center gap-4"
                 style={{
-                  backgroundColor: `${settings.card_color}e4`,
-                  borderColor: `${settings.slogan_color}55`,
+                  backgroundColor: isLightHexColor(settings.card_color)
+                    ? settings.card_color
+                    : `${settings.card_color}eb`,
+                  border: `1.5px solid ${settings.accent_color}`,
+                  boxShadow: `0 0 32px ${settings.accent_color}29, inset 0 0 24px ${settings.accent_color}14`,
                 }}
               >
+                <HudCorners color={settings.accent_color} />
                 <h3
                   className="text-3xl font-extrabold uppercase"
                   style={{
                     fontFamily: getFontCss(settings.heading_font),
-                    color: settings.slogan_color,
+                    color: isLightHexColor(settings.card_color)
+                      ? "#0284c7"
+                      : settings.slogan_color,
                   }}
                 >
                   Hướng dẫn ông bà làm thủ tục hành chính trực tuyến tại nhà
@@ -349,7 +372,7 @@ function StageLivePreview({
                     fontFamily: getFontCss(settings.body_font),
                     fontSize: `${settings.question_size}px`,
                     fontWeight: settings.question_weight,
-                    color: settings.text_color,
+                    color: getCardTextColor(settings),
                   }}
                 >
                   Ông nội 72 tuổi cần xin giấy xác nhận cư trú nhưng ngại đi lại

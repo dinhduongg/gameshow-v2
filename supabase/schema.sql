@@ -14,18 +14,18 @@ create table if not exists public.settings (
   logo_url text,
   background_mode text not null default 'gradient' check (background_mode in ('gradient', 'image')),
   background_url text,
-  overlay_opacity integer not null default 45 check (overlay_opacity >= 0 and overlay_opacity <= 85),
+  overlay_opacity integer not null default 55 check (overlay_opacity >= 0 and overlay_opacity <= 85),
 
-  -- Màu sắc (mặc định Xanh Công Nghệ Neon)
-  bg_color text not null default '#061326',
-  card_color text not null default '#0e2444',
+  -- Màu sắc (mặc định Cyber Chuyển Đổi Số - HUD)
+  bg_color text not null default '#020617',
+  card_color text not null default '#081c42',
   text_color text not null default '#f8fafc',
-  slogan_color text not null default '#fbbf24',
-  accent_color text not null default '#38bdf8',
+  slogan_color text not null default '#67e8f9',
+  accent_color text not null default '#00f2fe',
 
   -- Font chữ (hỗ trợ tiếng Việt)
   heading_font text not null default 'Be Vietnam Pro',
-  body_font text not null default 'Lexend',
+  body_font text not null default 'Be Vietnam Pro',
 
   -- Cỡ chữ (px) & Độ đậm (font-weight)
   title_size integer not null default 54,

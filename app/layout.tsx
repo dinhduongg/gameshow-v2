@@ -51,7 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${beVietnamPro.variable} ${montserrat.variable} ${lexend.variable} ${roboto.variable} ${oswald.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#061326] text-slate-50 font-[var(--font-be-vietnam-pro)] selection:bg-sky-400/30 selection:text-white">
+      <body className="min-h-full flex flex-col bg-[#020617] text-slate-50 font-[var(--font-be-vietnam-pro)] selection:bg-cyan-400 selection:text-slate-950">
         {children}
       </body>
     </html>

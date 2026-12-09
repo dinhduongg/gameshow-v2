@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Clock } from "lucide-react";
-import { getFontCss } from "@/lib/defaults";
+import { getCardTextColor, getFontCss } from "@/lib/defaults";
 import type { ContestSettings } from "@/lib/types";
 
 export function setTimerRingProgress(
@@ -38,6 +38,8 @@ export function StageTimerBox({
   ringRef,
 }: StageTimerBoxProps) {
   const ringColor = isUrgent || isTimeUp ? "#ef4444" : accentColor;
+  const digitColor =
+    isUrgent || isTimeUp ? "#fcd34d" : getCardTextColor(settings);
   const isClockFormat = displayText.includes(":");
   const fixedWidth = isClockFormat
     ? Math.max(210, Math.round(settings.timer_size * 4.2))
@@ -50,8 +52,12 @@ export function StageTimerBox({
         width: `${fixedWidth}px`,
         backgroundColor:
           isUrgent || isTimeUp
-            ? "rgba(127, 29, 29, 0.85)"
+            ? "rgba(69, 10, 10, 0.95)"
             : `${settings.card_color}e6`,
+        boxShadow:
+          isUrgent || isTimeUp
+            ? "0 0 28px rgba(239, 68, 68, 0.6)"
+            : `0 0 22px ${accentColor}28`,
       }}
     >
       {/* Vòng tiến độ đếm ngược chạy mượt 60fps bao quanh ô hiển thị thời gian */}
@@ -107,7 +113,7 @@ export function StageTimerBox({
           fontFamily: getFontCss(settings.heading_font),
           fontSize: `${settings.timer_size}px`,
           fontWeight: settings.timer_weight,
-          color: isUrgent || isTimeUp ? "#fecaca" : settings.text_color,
+          color: digitColor,
         }}
       >
         {displayText}

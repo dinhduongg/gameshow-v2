@@ -24,11 +24,16 @@ import {
   Trophy,
   XCircle,
 } from "lucide-react";
-import { getFontCss, groupByPackage } from "@/lib/defaults";
+import {
+  getCardTextColor,
+  getFontCss,
+  groupByPackage,
+  isLightHexColor,
+} from "@/lib/defaults";
 import { soundEngine } from "@/lib/sound";
 import type { CorrectAnswerKey, McqStep } from "@/lib/types";
 import { useStage } from "./StageContext";
-import { StageFrame } from "./StageFrame";
+import { HudCorners, StageFrame } from "./StageFrame";
 import { StageHeaderHero } from "./StageHeaderHero";
 import { StageTimerBox, setTimerRingProgress } from "./StageTimerBox";
 
@@ -74,6 +79,8 @@ export function McqStage() {
   const questions = activePackage?.items ?? [];
   const currentQuestion = questions[currentIndex] ?? null;
   const isInteractionLocked = timerRunning && settings.lock_during_countdown;
+  const cardTextColor = getCardTextColor(settings);
+  const isLightCard = isLightHexColor(settings.card_color);
   const timeLeft =
     step === "question"
       ? settings.mcq_duration
@@ -675,6 +682,7 @@ export function McqStage() {
     <StageFrame
       settings={settings}
       locked={isInteractionLocked}
+      showHudVector={false}
       topLeft={topLeftControls}
       soundEnabled={soundEnabled}
       onToggleSound={toggleSound}
@@ -732,22 +740,25 @@ export function McqStage() {
           </div>
         </div>
 
-        {/* Khung nội dung câu hỏi */}
+        {/* Khung nội dung câu hỏi HUD có 4 góc định vị Sci-Fi */}
         <div
-          className="relative rounded-3xl border-2 px-7 py-6 md:px-10 md:py-8 shadow-2xl backdrop-blur-md flex items-center justify-center text-center min-h-[140px]"
+          className="relative rounded-2xl px-7 py-6 md:px-10 md:py-8 backdrop-blur-md flex items-center justify-center text-center min-h-[140px]"
           style={{
-            backgroundColor: `${settings.card_color}e0`,
-            borderColor: `${settings.accent_color}55`,
-            boxShadow: `0 20px 50px -14px rgba(0, 0, 0, 0.55)`,
+            backgroundColor: isLightCard
+              ? settings.card_color
+              : `${settings.card_color}eb`,
+            border: `1.5px solid ${settings.accent_color}`,
+            boxShadow: `0 0 32px ${settings.accent_color}29, inset 0 0 24px ${settings.accent_color}14`,
           }}
         >
+          <HudCorners color={settings.accent_color} />
           <p
             className="leading-snug"
             style={{
               fontFamily: getFontCss(settings.body_font),
               fontSize: `${settings.question_size}px`,
               fontWeight: settings.question_weight,
-              color: settings.text_color,
+              color: cardTextColor,
             }}
           >
             {currentQuestion.question}
@@ -761,35 +772,40 @@ export function McqStage() {
             const isCorrect = currentQuestion.correct_answer === key;
             const isRevealed = step === "revealed";
 
-            let bgStyle = `${settings.card_color}cc`;
-            let borderStyle = "rgba(255,255,255,0.18)";
-            let badgeBg = `${settings.accent_color}25`;
-            let badgeColor = settings.accent_color;
+            let backgroundStyle = isLightCard
+              ? "#f8fafc"
+              : `linear-gradient(135deg, color-mix(in srgb, ${settings.card_color} 82%, #0c2352) 0%, color-mix(in srgb, ${settings.card_color} 55%, #020617) 100%)`;
+            let borderStyle = `${settings.accent_color}75`;
+            let badgeBackground = `linear-gradient(135deg, ${settings.accent_color} 0%, #0284c7 100%)`;
+            let badgeColor = "#020617";
+            let optionTextColor = cardTextColor;
             let opacityClass = "opacity-100";
-            let shadowStyle = "0 8px 24px -8px rgba(0,0,0,0.45)";
+            let shadowStyle = "0 10px 30px rgba(0, 0, 0, 0.42)";
 
             if (isRevealed) {
               if (isCorrect) {
-                bgStyle = "rgba(6, 95, 70, 0.92)";
+                backgroundStyle =
+                  "linear-gradient(135deg, rgba(4, 92, 66, 0.96), rgba(5, 130, 92, 0.98))";
                 borderStyle = "#34d399";
-                badgeBg = "#10b981";
+                badgeBackground = "#10b981";
                 badgeColor = "#022c22";
-                shadowStyle = "0 0 36px -4px rgba(16, 185, 129, 0.65)";
+                optionTextColor = "#ffffff";
+                shadowStyle = "0 0 32px rgba(16, 185, 129, 0.55)";
               } else if (isSelected && !isCorrect) {
-                bgStyle = "rgba(136, 19, 55, 0.9)";
-                borderStyle = "#fb7185";
-                badgeBg = "#f43f5e";
+                backgroundStyle = "rgba(69, 10, 10, 0.95)";
+                borderStyle = "#f87171";
+                badgeBackground = "#ef4444";
                 badgeColor = "#ffffff";
-                shadowStyle = "0 0 32px -6px rgba(244, 63, 94, 0.55)";
+                optionTextColor = "#fef2f2";
+                shadowStyle = "0 0 28px rgba(239, 68, 68, 0.6)";
               } else {
                 opacityClass = "opacity-45";
               }
             } else if (isSelected) {
-              bgStyle = `${settings.card_color}f2`;
-              borderStyle = settings.slogan_color;
-              badgeBg = settings.slogan_color;
-              badgeColor = "#0f172a";
-              shadowStyle = `0 0 32px -4px ${settings.slogan_color}80`;
+              borderStyle = "#fbbf24";
+              badgeBackground = "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)";
+              badgeColor = "#020617";
+              shadowStyle = "0 0 28px rgba(245, 158, 11, 0.55)";
             }
 
             return (
@@ -798,22 +814,23 @@ export function McqStage() {
                 type="button"
                 disabled={isRevealed || isInteractionLocked}
                 onClick={() => handleSelectOption(key)}
-                className={`group relative flex items-center gap-4 rounded-2xl border-2 px-5 py-4 md:px-6 md:py-5 text-left transition-all duration-250 backdrop-blur-md ${
+                className={`group relative flex items-center gap-4 rounded-2xl px-5 py-4 md:px-6 md:py-5 text-left transition-all duration-250 backdrop-blur-md ${
                   !isRevealed && !isInteractionLocked
                     ? "hover:-translate-y-0.5 hover:brightness-110 cursor-pointer"
                     : "cursor-default"
                 } ${opacityClass}`}
                 style={{
-                  backgroundColor: bgStyle,
-                  borderColor: borderStyle,
+                  background: backgroundStyle,
+                  border: `${isRevealed && (isCorrect || isSelected) ? "2px" : "1.5px"} solid ${borderStyle}`,
                   boxShadow: shadowStyle,
                 }}
               >
                 <span
                   className="flex h-12 w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl text-xl md:text-2xl font-extrabold transition-colors"
                   style={{
-                    backgroundColor: badgeBg,
+                    background: badgeBackground,
                     color: badgeColor,
+                    boxShadow: `0 0 16px ${settings.accent_color}45`,
                     fontFamily: getFontCss(settings.heading_font),
                   }}
                 >
@@ -826,7 +843,7 @@ export function McqStage() {
                     fontFamily: getFontCss(settings.body_font),
                     fontSize: `${settings.option_size}px`,
                     fontWeight: settings.option_weight,
-                    color: settings.text_color,
+                    color: optionTextColor,
                   }}
                 >
                   {optionTexts[key]}
@@ -836,7 +853,7 @@ export function McqStage() {
                   <CheckCircle2 className="h-8 w-8 shrink-0 text-emerald-300" />
                 )}
                 {isRevealed && isSelected && !isCorrect && (
-                  <XCircle className="h-8 w-8 shrink-0 text-rose-300" />
+                  <XCircle className="h-8 w-8 shrink-0 text-red-300" />
                 )}
               </button>
             );
@@ -845,7 +862,7 @@ export function McqStage() {
 
         {/* Hộp giải thích đáp án */}
         {step === "revealed" && currentQuestion.explanation && (
-          <div className="animate-reveal-pop rounded-2xl border border-emerald-400/45 bg-emerald-950/75 px-6 py-4 backdrop-blur-md flex items-center gap-3.5 shrink-0">
+          <div className="animate-reveal-pop rounded-2xl border-2 border-emerald-400/75 bg-emerald-950/85 px-6 py-4 backdrop-blur-md flex items-center gap-3.5 shrink-0 shadow-[0_0_24px_rgba(16,185,129,0.3)]">
             <BookOpenCheck className="h-6 w-6 text-emerald-300 shrink-0" />
             <p
               className="text-base md:text-lg leading-relaxed text-emerald-50"
@@ -866,7 +883,7 @@ export function McqStage() {
             type="button"
             onClick={handlePreviousQuestion}
             disabled={currentIndex === 0 || isInteractionLocked}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/35 hover:bg-black/55 disabled:opacity-30 px-4 py-2.5 text-sm font-semibold backdrop-blur-md transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/30 bg-slate-950/60 hover:bg-slate-900/80 disabled:opacity-30 px-4 py-2.5 text-sm font-semibold text-cyan-100 backdrop-blur-md transition cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
             Trước
@@ -876,12 +893,13 @@ export function McqStage() {
             type="button"
             onClick={handleAdvanceStep}
             disabled={isInteractionLocked}
-            className="inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm md:text-base font-extrabold text-slate-950 shadow-lg transition hover:brightness-110 disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm md:text-base font-extrabold text-slate-950 transition hover:brightness-110 disabled:opacity-40 cursor-pointer"
             style={{
-              backgroundColor:
+              background:
                 step === "locked" || step === "running"
-                  ? settings.slogan_color
-                  : settings.accent_color,
+                  ? "linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%)"
+                  : `linear-gradient(90deg, ${settings.accent_color} 0%, #2563eb 100%)`,
+              boxShadow: `0 0 14px ${settings.accent_color}4d`,
             }}
           >
             {step === "running" || step === "locked" ? (

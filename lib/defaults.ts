@@ -59,15 +59,48 @@ export interface ColorThemePreset {
 
 export const THEME_PRESETS: ColorThemePreset[] = [
   {
-    id: "tech-neon-default",
-    name: "Xanh Công Nghệ (Mặc định)",
-    vibe: "Tông neon công nghệ ban đầu của dự án",
-    bg_color: "#061326",
-    card_color: "#0e2444",
+    id: "cyber-digital",
+    name: "Cyber Chuyển Đổi Số - HUD (Mặc định)",
+    vibe: "Nền sâu slate-950, lưới số & Cyan Neon #00f2fe",
+    bg_color: "#020617",
+    card_color: "#081c42",
     text_color: "#f8fafc",
-    slogan_color: "#fbbf24",
-    accent_color: "#38bdf8",
-    overlay_opacity: 45,
+    slogan_color: "#67e8f9",
+    accent_color: "#00f2fe",
+    overlay_opacity: 55,
+  },
+  {
+    id: "ai-quantum",
+    name: "AI Quantum HUD",
+    vibe: "Tím lượng tử sâu & Fuchsia Neon rực sáng",
+    bg_color: "#0f0524",
+    card_color: "#1e0b40",
+    text_color: "#faf5ff",
+    slogan_color: "#f0abfc",
+    accent_color: "#e879f9",
+    overlay_opacity: 55,
+  },
+  {
+    id: "smart-gold-hud",
+    name: "Smart Gold HUD",
+    vibe: "Xanh ngọc đậm sang trọng & Vàng Kim HUD",
+    bg_color: "#021f1c",
+    card_color: "#06332e",
+    text_color: "#ecfdf5",
+    slogan_color: "#fef3c7",
+    accent_color: "#fbbf24",
+    overlay_opacity: 55,
+  },
+  {
+    id: "holo-bright",
+    name: "Holo Bright HUD",
+    vibe: "Nền xanh đậm Hologram & Khung trắng sáng rõ nét",
+    bg_color: "#051937",
+    card_color: "#ffffff",
+    text_color: "#0f172a",
+    slogan_color: "#7dd3fc",
+    accent_color: "#00f2fe",
+    overlay_opacity: 55,
   },
   {
     id: "vtv-olympia",
@@ -103,39 +136,6 @@ export const THEME_PRESETS: ColorThemePreset[] = [
     overlay_opacity: 20,
   },
   {
-    id: "vtv-o-nha-chu-nhat",
-    name: "Ở Nhà Chủ Nhật (VTV3 Gia đình)",
-    vibe: "Xanh cổ vịt ấm áp & cam nắng cuối tuần",
-    bg_color: "#0b3545",
-    card_color: "#134e63",
-    text_color: "#ffffff",
-    slogan_color: "#fde047",
-    accent_color: "#fb923c",
-    overlay_opacity: 18,
-  },
-  {
-    id: "vtv-chiec-non-ky-dieu",
-    name: "Chiếc Nón Kỳ Diệu (VTV3)",
-    vibe: "Tím hoàng gia sân khấu & vàng kim rực sáng",
-    bg_color: "#22104d",
-    card_color: "#361b75",
-    text_color: "#ffffff",
-    slogan_color: "#facc15",
-    accent_color: "#f59e0b",
-    overlay_opacity: 22,
-  },
-  {
-    id: "vtv-gala-vtv1",
-    name: "Gala Trường Quay VTV1",
-    vibe: "Xanh navy trang trọng, vàng đồng & đỏ cờ",
-    bg_color: "#0d1b38",
-    card_color: "#19305c",
-    text_color: "#f8fafc",
-    slogan_color: "#eab308",
-    accent_color: "#dc2626",
-    overlay_opacity: 22,
-  },
-  {
     id: "vtv-daylight",
     name: "Hội Nghị Ban Ngày (Nền Sáng)",
     vibe: "Trắng kem thanh lịch, xanh VTV & vàng đồng",
@@ -158,6 +158,20 @@ export function isLightHexColor(hex: string): boolean {
   return luminance > 0.58;
 }
 
+export function getHeroTitleColor(settings: ContestSettings): string {
+  if (!isLightHexColor(settings.bg_color) && isLightHexColor(settings.text_color) === false) {
+    return "#ffffff";
+  }
+  return settings.text_color;
+}
+
+export function getCardTextColor(settings: ContestSettings): string {
+  if (isLightHexColor(settings.card_color) && isLightHexColor(settings.text_color)) {
+    return "#0f172a";
+  }
+  return settings.text_color;
+}
+
 export const DEFAULT_SETTINGS: ContestSettings = {
   id: 1,
   org_name: "BAN TỔ CHỨC NGÀY HỘI CHUYỂN ĐỔI SỐ",
@@ -166,16 +180,16 @@ export const DEFAULT_SETTINGS: ContestSettings = {
   logo_url: null,
   background_mode: "gradient",
   background_url: null,
-  overlay_opacity: 45,
+  overlay_opacity: 55,
 
-  bg_color: "#061326",
-  card_color: "#0e2444",
+  bg_color: "#020617",
+  card_color: "#081c42",
   text_color: "#f8fafc",
-  slogan_color: "#fbbf24",
-  accent_color: "#38bdf8",
+  slogan_color: "#67e8f9",
+  accent_color: "#00f2fe",
 
   heading_font: "Be Vietnam Pro",
-  body_font: "Lexend",
+  body_font: "Be Vietnam Pro",
 
   title_size: 54,
   title_weight: 800,

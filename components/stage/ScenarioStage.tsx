@@ -18,10 +18,15 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { getFontCss, groupByPackage } from "@/lib/defaults";
+import {
+  getCardTextColor,
+  getFontCss,
+  groupByPackage,
+  isLightHexColor,
+} from "@/lib/defaults";
 import { soundEngine } from "@/lib/sound";
 import { useStage } from "./StageContext";
-import { StageFrame } from "./StageFrame";
+import { HudCorners, StageFrame } from "./StageFrame";
 import { StageHeaderHero } from "./StageHeaderHero";
 import { StageTimerBox, setTimerRingProgress } from "./StageTimerBox";
 
@@ -69,6 +74,8 @@ export function ScenarioStage() {
   const items = activePackage?.items ?? [];
   const currentScenario = items[currentIndex] ?? null;
   const isInteractionLocked = timerRunning && settings.lock_during_countdown;
+  const cardTextColor = getCardTextColor(settings);
+  const isLightCard = isLightHexColor(settings.card_color);
   const timeLeft = displayedTime ?? settings.scenario_duration;
 
   const startPackage = useCallback(
@@ -516,6 +523,7 @@ export function ScenarioStage() {
     <StageFrame
       settings={settings}
       locked={isInteractionLocked}
+      showHudVector={false}
       topLeft={topLeftControls}
       soundEnabled={soundEnabled}
       onToggleSound={toggleSound}
@@ -588,24 +596,28 @@ export function ScenarioStage() {
           </div>
         </div>
 
-        {/* Khung đề bài tình huống lớn rõ nét */}
+        {/* Khung đề bài tình huống HUD có 4 góc định vị Sci-Fi */}
         <div
-          className="flex-1 min-h-0 rounded-3xl border-2 p-7 md:p-10 shadow-2xl backdrop-blur-md flex flex-col justify-center gap-5 overflow-y-auto custom-scrollbar"
+          className="relative flex-1 min-h-0 rounded-2xl p-7 md:p-10 backdrop-blur-md flex flex-col justify-center gap-5 overflow-y-auto custom-scrollbar"
           style={{
-            backgroundColor: `${settings.card_color}e4`,
-            borderColor: `${settings.slogan_color}55`,
+            backgroundColor: isLightCard
+              ? settings.card_color
+              : `${settings.card_color}eb`,
+            border: `1.5px solid ${settings.accent_color}`,
+            boxShadow: `0 0 32px ${settings.accent_color}29, inset 0 0 24px ${settings.accent_color}14`,
           }}
         >
+          <HudCorners color={settings.accent_color} />
           <div className="flex items-center gap-3">
             <span
               className="h-1.5 w-12 rounded-full"
-              style={{ backgroundColor: settings.slogan_color }}
+              style={{ backgroundColor: settings.accent_color }}
             />
             <h2
               className="text-2xl md:text-3xl font-extrabold uppercase tracking-wide"
               style={{
                 fontFamily: getFontCss(settings.heading_font),
-                color: settings.slogan_color,
+                color: isLightCard ? "#0284c7" : settings.slogan_color,
               }}
             >
               {currentScenario.title}
@@ -618,7 +630,7 @@ export function ScenarioStage() {
               fontFamily: getFontCss(settings.body_font),
               fontSize: `${settings.question_size}px`,
               fontWeight: settings.question_weight,
-              color: settings.text_color,
+              color: cardTextColor,
             }}
           >
             {currentScenario.content}
@@ -635,7 +647,7 @@ export function ScenarioStage() {
             type="button"
             onClick={() => goToScenario(currentIndex - 1)}
             disabled={currentIndex === 0 || isInteractionLocked}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/35 hover:bg-black/55 disabled:opacity-30 px-4 py-2.5 text-sm font-semibold backdrop-blur-md transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/30 bg-slate-950/60 hover:bg-slate-900/80 disabled:opacity-30 px-4 py-2.5 text-sm font-semibold text-cyan-100 backdrop-blur-md transition cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
             Trước
@@ -651,7 +663,11 @@ export function ScenarioStage() {
                 ? "rgba(16, 185, 129, 0.25)"
                 : `${settings.card_color}e0`,
               borderColor: showGuide ? "#34d399" : `${settings.accent_color}88`,
-              color: showGuide ? "#6ee7b7" : settings.accent_color,
+              color: showGuide
+                ? "#6ee7b7"
+                : isLightCard
+                  ? "#0284c7"
+                  : settings.accent_color,
             }}
           >
             <ClipboardCheck className="h-5 w-5" />
@@ -669,7 +685,10 @@ export function ScenarioStage() {
             }}
             disabled={isInteractionLocked}
             className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm md:text-base font-extrabold text-slate-950 disabled:opacity-30 transition hover:brightness-110 cursor-pointer"
-            style={{ backgroundColor: settings.slogan_color }}
+            style={{
+              background: `linear-gradient(90deg, ${settings.accent_color} 0%, #2563eb 100%)`,
+              boxShadow: `0 0 14px ${settings.accent_color}4d`,
+            }}
           >
             {isLastScenario ? (
               <>
