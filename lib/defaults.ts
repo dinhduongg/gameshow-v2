@@ -359,8 +359,8 @@ export const DEMO_MCQS: McqQuestion[] = [
 export const DEMO_SCENARIOS: ScenarioQuestion[] = [
   {
     id: 1,
-    package_name: "Gói 1 - Công dân số",
-    title: "Hướng dẫn ông bà làm thủ tục hành chính trực tuyến tại nhà",
+    package_name: "Tình huống",
+    title: "Câu 1",
     content:
       "Ông nội năm nay 72 tuổi cần xin cấp lại giấy xác nhận cư trú nhưng ngại đi lại xa và lo lắng mình lớn tuổi không biết thao tác trên điện thoại. Gia đình bạn sẽ vận dụng các nền tảng chuyển đổi số như thế nào để hỗ trợ ông nhanh gọn, an toàn và giúp ông tự tin hơn với công nghệ?",
     grading_guide:
@@ -369,8 +369,8 @@ export const DEMO_SCENARIOS: ScenarioQuestion[] = [
   },
   {
     id: 2,
-    package_name: "Gói 1 - Công dân số",
-    title: "Xây dựng thói quen quản lý chi tiêu số cho gia đình",
+    package_name: "Tình huống",
+    title: "Câu 2",
     content:
       "Cửa hàng tạp hóa nhỏ của gia đình vẫn ghi sổ tay và chỉ nhận tiền mặt, đôi khi nhầm lẫn tiền thừa hoặc khó kiểm soát doanh thu cuối tháng. Là thành viên trong gia đình, bạn đề xuất giải pháp chuyển đổi số đơn giản, ít tốn chi phí nào để áp dụng ngay?",
     grading_guide:
@@ -379,25 +379,39 @@ export const DEMO_SCENARIOS: ScenarioQuestion[] = [
   },
   {
     id: 3,
-    package_name: "Gói 2 - An toàn không gian mạng",
-    title: "Cuộc gọi video giả mạo người thân nhờ chuyển tiền gấp",
+    package_name: "Tình huống",
+    title: "Câu 3",
     content:
       "Buổi tối, mẹ bạn bất ngờ nhận được cuộc gọi video từ tài khoản mạng xã hội của người bác ở xa. Hình ảnh hơi mờ, âm thanh rè nhưng đúng gương mặt và giọng nói của bác, báo đang gặp tai nạn cần chuyển gấp 15 triệu đồng vào một tài khoản mang tên người lạ. Mẹ bạn rất hoảng hốt và định mở app ngân hàng chuyển ngay. Gia đình bạn sẽ xử lý tình huống này ra sao?",
     grading_guide:
       "1. Lập tức trấn an mẹ, TUYỆT ĐỐI KHÔNG chuyển tiền ngay vào tài khoản người lạ.\n2. Nhận diện dấu hiệu lừa đảo Deepfake: hình ảnh mờ giật, cuộc gọi ngắn, tạo áp lực tâm lý gấp gáp, tài khoản nhận tiền không trùng tên người thân.\n3. Kiểm chứng chéo: gọi lại trực tiếp bằng số điện thoại di động thường của bác hoặc gọi cho người thân sống cùng bác.\n4. Chặn, báo cáo tài khoản giả mạo và nhắc cả gia đình quy ước câu hỏi bí mật nội bộ khi có yêu cầu tài chính khẩn cấp.",
-    order_index: 1,
+    order_index: 3,
   },
   {
     id: 4,
-    package_name: "Gói 2 - An toàn không gian mạng",
-    title: "Bảo vệ con nhỏ trước tin nhắn trúng thưởng và link lạ trên mạng",
+    package_name: "Tình huống",
+    title: "Câu 4",
     content:
       'Con bạn học lớp 6 đang dùng máy tính bảng học trực tuyến thì nhận được tin nhắn từ người lạ gửi đường link "Nhận skin game miễn phí — Chỉ cần đăng nhập tài khoản Facebook của bố mẹ và nhập mã gửi về điện thoại". Con định bấm vào làm thử. Bạn sẽ xử lý và giáo dục con như thế nào?',
     grading_guide:
       '1. Nhẹ nhàng dừng thao tác của con, không bấm vào đường link lạ, không quát mắng để con cởi mở chia sẻ lần sau.\n2. Giải thích cho con hiểu nguyên lý lừa đảo đánh cắp tài khoản (Phishing) và tác hại khi lộ mã OTP.\n3. Thiết lập tài khoản riêng cho trẻ trên thiết bị, bật chế độ kiểm soát phụ huynh (Family Link / Screen Time) và không lưu sẵn mật khẩu ngân hàng trên máy trẻ học.\n4. Thống nhất quy tắc gia đình "3 KHÔNG": Không bấm link lạ — Không chia sẻ thông tin cá nhân — Luôn hỏi bố mẹ trước khi tải ứng dụng mới.',
-    order_index: 2,
+    order_index: 4,
   },
 ];
+
+export function comparePackageName(a: string, b: string): number {
+  return a.localeCompare(b, "vi", { numeric: true, sensitivity: "base" });
+}
+
+export function sortScenarios(items: ScenarioQuestion[]): ScenarioQuestion[] {
+  return [...items].sort((a, b) => {
+    const orderDiff = (a.order_index || 0) - (b.order_index || 0);
+    if (orderDiff !== 0) return orderDiff;
+    const titleDiff = comparePackageName(a.title, b.title);
+    if (titleDiff !== 0) return titleDiff;
+    return a.id - b.id;
+  });
+}
 
 export function groupByPackage<T extends { package_name: string }>(
   items: T[],
@@ -412,10 +426,12 @@ export function groupByPackage<T extends { package_name: string }>(
       map.set(key, [item]);
     }
   }
-  return Array.from(map.entries()).map(([name, grouped]) => ({
-    name,
-    items: grouped,
-  }));
+  return Array.from(map.entries())
+    .sort(([nameA], [nameB]) => comparePackageName(nameA, nameB))
+    .map(([name, grouped]) => ({
+      name,
+      items: grouped,
+    }));
 }
 
 export function normalizeSettings(

@@ -15,6 +15,7 @@ import {
   ShieldAlert,
   Sliders,
 } from "lucide-react";
+import { comparePackageName } from "@/lib/defaults";
 import {
   EMPTY_LOCKED_PACKAGES,
   readLockedPackages,
@@ -387,14 +388,14 @@ export function RulesTab({
               Chưa có bộ đề nào bị khóa.
             </p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-3 max-h-52 overflow-y-auto custom-scrollbar pr-1">
               {locked.mcq.length > 0 && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                    Phần 1 — Trắc nghiệm
+                    Phần 1 — Trắc nghiệm ({locked.mcq.length})
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {locked.mcq.map((name) => (
+                    {[...locked.mcq].sort(comparePackageName).map((name) => (
                       <span
                         key={name}
                         className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200"
@@ -417,27 +418,29 @@ export function RulesTab({
               {locked.scenario.length > 0 && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-                    Phần 2 — Tình huống
+                    Phần 2 — Câu tình huống đã thi ({locked.scenario.length})
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {locked.scenario.map((name) => (
-                      <span
-                        key={name}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200"
-                      >
-                        <Lock className="h-3.5 w-3.5 text-slate-400" />
-                        {name}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setLocked(unlockPackage("scenario", name))
-                          }
-                          className="text-amber-400 hover:text-amber-300 font-bold cursor-pointer ml-1"
+                    {[...locked.scenario]
+                      .sort(comparePackageName)
+                      .map((name) => (
+                        <span
+                          key={name}
+                          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200"
                         >
-                          Mở khóa
-                        </button>
-                      </span>
-                    ))}
+                          <Lock className="h-3.5 w-3.5 text-slate-400" />
+                          {name}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLocked(unlockPackage("scenario", name))
+                            }
+                            className="text-amber-400 hover:text-amber-300 font-bold cursor-pointer ml-1"
+                          >
+                            Mở khóa
+                          </button>
+                        </span>
+                      ))}
                   </div>
                 </div>
               )}

@@ -29,7 +29,6 @@ export function HomeStage() {
   } = useStage();
 
   const mcqPackages = useMemo(() => groupByPackage(mcqs), [mcqs]);
-  const scenarioPackages = useMemo(() => groupByPackage(scenarios), [scenarios]);
   const cardTextColor = getCardTextColor(settings);
   const isLightCard = isLightHexColor(settings.card_color);
 
@@ -149,8 +148,7 @@ export function HomeStage() {
                     className="text-sm font-medium opacity-75"
                     style={{ color: cardTextColor }}
                   >
-                    {scenarioPackages.length} bộ đề • {scenarios.length} tình
-                    huống
+                    {scenarios.length} câu tình huống
                   </p>
                 )}
               </div>

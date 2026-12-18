@@ -319,17 +319,19 @@ function StageLivePreview({
                   className="rounded-2xl border px-5 py-2.5"
                   style={{
                     backgroundColor: `${settings.card_color}dd`,
-                    borderColor: `${settings.slogan_color}66`,
+                    borderColor: `${settings.accent_color}66`,
                   }}
                 >
                   <span
-                    className="text-2xl font-extrabold"
+                    className="text-2xl font-extrabold uppercase"
                     style={{
                       fontFamily: getFontCss(settings.heading_font),
-                      color: settings.slogan_color,
+                      color: isLightHexColor(settings.card_color)
+                        ? "#0284c7"
+                        : settings.accent_color,
                     }}
                   >
-                    TÌNH HUỐNG 1 / 2
+                    CÂU 1
                   </span>
                 </div>
 
@@ -355,17 +357,6 @@ function StageLivePreview({
                 }}
               >
                 <HudCorners color={settings.accent_color} />
-                <h3
-                  className="text-3xl font-extrabold uppercase"
-                  style={{
-                    fontFamily: getFontCss(settings.heading_font),
-                    color: isLightHexColor(settings.card_color)
-                      ? "#0284c7"
-                      : settings.slogan_color,
-                  }}
-                >
-                  Hướng dẫn ông bà làm thủ tục hành chính trực tuyến tại nhà
-                </h3>
                 <p
                   className="leading-relaxed"
                   style={{

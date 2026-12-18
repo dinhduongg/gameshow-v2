@@ -49,16 +49,14 @@ const SAMPLE_MCQS = [
 
 const SAMPLE_SCENARIOS = [
   {
-    GoiCauHoi: "Gói 1 - Công dân số",
-    TieuDe: "Hướng dẫn ông bà nộp hồ sơ dịch vụ công trực tuyến",
+    TieuDe: "Câu 1",
     NoiDungTinhHuong:
       "Ông nội 72 tuổi cần xin giấy xác nhận cư trú nhưng ngại đi xa và lo mình lớn tuổi khó thao tác trên điện thoại. Gia đình bạn sẽ vận dụng chuyển đổi số như thế nào để hỗ trợ ông?",
     GoiYChamDiem:
       "1. Hỗ trợ nộp trực tuyến qua VNeID / Cổng Dịch vụ công Quốc gia.\n2. Kiên nhẫn hướng dẫn từng bước trực quan, phóng to chữ.\n3. Kết nối Tổ công nghệ số cộng đồng nếu cần hỗ trợ trực tiếp.",
   },
   {
-    GoiCauHoi: "Gói 2 - An toàn không gian mạng",
-    TieuDe: "Cuộc gọi video giả mạo người thân vay tiền gấp",
+    TieuDe: "Câu 2",
     NoiDungTinhHuong:
       "Mẹ bạn nhận được cuộc gọi video mờ giật đúng gương mặt người thân báo đang gặp tai nạn, yêu cầu chuyển gấp 15 triệu vào tài khoản người lạ. Gia đình bạn xử lý thế nào?",
     GoiYChamDiem:
@@ -93,14 +91,9 @@ export function downloadSampleExcel() {
   ];
 
   const scenarioSheet = XLSX.utils.json_to_sheet(SAMPLE_SCENARIOS, {
-    header: ["GoiCauHoi", "TieuDe", "NoiDungTinhHuong", "GoiYChamDiem"],
+    header: ["TieuDe", "NoiDungTinhHuong", "GoiYChamDiem"],
   });
-  scenarioSheet["!cols"] = [
-    { wch: 28 },
-    { wch: 42 },
-    { wch: 64 },
-    { wch: 56 },
-  ];
+  scenarioSheet["!cols"] = [{ wch: 24 }, { wch: 64 }, { wch: 56 }];
 
   XLSX.utils.book_append_sheet(wb, mcqSheet, MCQ_SHEET_NAME);
   XLSX.utils.book_append_sheet(wb, scenarioSheet, SCENARIO_SHEET_NAME);
@@ -228,8 +221,9 @@ export async function parseExcelFile(file: File): Promise<ExcelParseResult> {
       { defval: "" }
     );
     rawRows.forEach((row, index) => {
-      const package_name = getField(row, ["GoiCauHoi", "Goi", "Package"]);
-      const title = getField(row, ["TieuDe", "Title"]);
+      const package_name =
+        getField(row, ["GoiCauHoi", "Goi", "Package"]) || "Tình huống";
+      const title = getField(row, ["TieuDe", "Title", "Cau", "TenCau"]);
       const content = getField(row, [
         "NoiDungTinhHuong",
         "NoiDung",
@@ -241,12 +235,11 @@ export async function parseExcelFile(file: File): Promise<ExcelParseResult> {
         "GradingGuide",
       ]);
 
-      if (!package_name && !title && !content && !grading_guide) {
+      if (!title && !content && !grading_guide) {
         return;
       }
 
       const errors: string[] = [];
-      if (!package_name) errors.push("Thiếu GoiCauHoi");
       if (!title) errors.push("Thiếu TieuDe");
       if (!content) errors.push("Thiếu NoiDungTinhHuong");
 

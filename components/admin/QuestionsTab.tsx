@@ -16,9 +16,11 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { comparePackageName, sortScenarios } from "@/lib/defaults";
 import { downloadSampleExcel, parseExcelFile } from "@/lib/excel";
 import {
   deleteMcq,
+  deleteMcqsByPackage,
   deleteScenario,
   importMcqs,
   importScenarios,
@@ -54,7 +56,7 @@ const EMPTY_MCQ: McqInput = {
 };
 
 const EMPTY_SCENARIO: ScenarioInput = {
-  package_name: "Gói 1 - Công dân số",
+  package_name: "Tình huống",
   title: "",
   content: "",
   grading_guide: "",
@@ -86,14 +88,46 @@ export function QuestionsTab({
   const [importMode, setImportMode] = useState<"append" | "replace">("append");
   const [importing, setImporting] = useState(false);
 
-  const packages = useMemo(() => {
-    const source = subTab === "mcq" ? mcqs : scenarios;
-    const set = new Set<string>();
-    source.forEach((item) => {
-      if (item.package_name.trim()) set.add(item.package_name.trim());
+  const packageStats = useMemo(() => {
+    const map = new Map<string, number>();
+    mcqs.forEach((item) => {
+      const key = item.package_name.trim() || "Gói mặc định";
+      map.set(key, (map.get(key) ?? 0) + 1);
     });
-    return Array.from(set);
-  }, [mcqs, scenarios, subTab]);
+    return Array.from(map.entries())
+      .sort(([a], [b]) => comparePackageName(a, b))
+      .map(([name, count]) => ({ name, count }));
+  }, [mcqs]);
+
+  const packages = useMemo(
+    () => packageStats.map((item) => item.name),
+    [packageStats]
+  );
+
+  const handleDeleteSelectedPackage = async () => {
+    if (subTab !== "mcq" || selectedPkg === "ALL") return;
+    const count =
+      packageStats.find((p) => p.name === selectedPkg)?.count ?? 0;
+    if (
+      !window.confirm(
+        `Xóa toàn bộ bộ đề "${selectedPkg}" (${count} câu trắc nghiệm)? Thao tác này không thể hoàn tác.`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      await deleteMcqsByPackage(selectedPkg);
+      setSelectedPkg("ALL");
+      await onRefresh();
+      onToast("success", `Đã xóa trọn bộ đề "${selectedPkg}".`);
+    } catch (err) {
+      onToast(
+        "error",
+        err instanceof Error ? err.message : "Không thể xóa bộ đề"
+      );
+    }
+  };
 
   const filteredMcqs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -115,18 +149,15 @@ export function QuestionsTab({
 
   const filteredScenarios = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return scenarios.filter((item) => {
-      if (selectedPkg !== "ALL" && item.package_name !== selectedPkg) {
-        return false;
-      }
+    return sortScenarios(scenarios).filter((item) => {
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
         item.content.toLowerCase().includes(q) ||
-        item.package_name.toLowerCase().includes(q)
+        item.grading_guide.toLowerCase().includes(q)
       );
     });
-  }, [scenarios, searchQuery, selectedPkg]);
+  }, [scenarios, searchQuery]);
 
   const handleSelectExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -252,21 +283,20 @@ export function QuestionsTab({
   const handleSaveScenarioSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingScenario) return;
-    if (
-      !editingScenario.package_name.trim() ||
-      !editingScenario.title.trim() ||
-      !editingScenario.content.trim()
-    ) {
+    if (!editingScenario.title.trim() || !editingScenario.content.trim()) {
       onToast(
         "error",
-        "Vui lòng điền đầy đủ gói câu hỏi, tiêu đề và nội dung tình huống."
+        "Vui lòng điền đầy đủ tiêu đề hiển thị và nội dung tình huống."
       );
       return;
     }
 
     setSubmitting(true);
     try {
-      await saveScenario(editingScenario);
+      await saveScenario({
+        ...editingScenario,
+        package_name: editingScenario.package_name.trim() || "Tình huống",
+      });
       await onRefresh();
       setEditingScenario(null);
       onToast("success", "Đã lưu câu hỏi tình huống thành công!");
@@ -383,18 +413,36 @@ export function QuestionsTab({
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <select
-              value={selectedPkg}
-              onChange={(e) => setSelectedPkg(e.target.value)}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-sky-400 focus:outline-none"
-            >
-              <option value="ALL">Tất cả bộ đề ({packages.length} gói)</option>
-              {packages.map((pkg) => (
-                <option key={pkg} value={pkg}>
-                  {pkg}
-                </option>
-              ))}
-            </select>
+            {subTab === "mcq" && (
+              <>
+                <select
+                  value={selectedPkg}
+                  onChange={(e) => setSelectedPkg(e.target.value)}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-sky-400 focus:outline-none max-w-xs"
+                >
+                  <option value="ALL">
+                    Tất cả bộ đề ({packages.length} gói)
+                  </option>
+                  {packageStats.map((pkg) => (
+                    <option key={pkg.name} value={pkg.name}>
+                      {pkg.name} ({pkg.count})
+                    </option>
+                  ))}
+                </select>
+
+                {selectedPkg !== "ALL" && (
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteSelectedPackage()}
+                    title={`Xóa toàn bộ bộ đề "${selectedPkg}"`}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 px-3 py-2 text-xs font-bold text-rose-200 transition cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Xóa bộ đề này
+                  </button>
+                )}
+              </>
+            )}
 
             <div className="relative">
               <Search className="h-4 w-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -422,11 +470,9 @@ export function QuestionsTab({
                 } else {
                   setEditingScenario({
                     ...EMPTY_SCENARIO,
-                    package_name:
-                      selectedPkg !== "ALL"
-                        ? selectedPkg
-                        : packages[0] || "Gói 1 - Công dân số",
-                    order_index: filteredScenarios.length + 1,
+                    package_name: "Tình huống",
+                    title: `Câu ${scenarios.length + 1}`,
+                    order_index: scenarios.length + 1,
                   });
                 }
               }}
@@ -437,6 +483,41 @@ export function QuestionsTab({
             </button>
           </div>
         </div>
+
+        {/* Thanh chọn nhanh bộ đề dạng chip cuộn ngang (áp dụng cho Phần Trắc nghiệm) */}
+        {subTab === "mcq" && packageStats.length > 1 && (
+          <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1">
+            <button
+              type="button"
+              onClick={() => setSelectedPkg("ALL")}
+              className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                selectedPkg === "ALL"
+                  ? "bg-sky-500/20 border-sky-400 text-sky-200"
+                  : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700"
+              }`}
+            >
+              Tất cả ({mcqs.length})
+            </button>
+            {packageStats.map((pkg) => {
+              const active = selectedPkg === pkg.name;
+              return (
+                <button
+                  key={pkg.name}
+                  type="button"
+                  onClick={() => setSelectedPkg(pkg.name)}
+                  className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    active
+                      ? "bg-sky-500/20 border-sky-400 text-sky-100"
+                      : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700"
+                  }`}
+                >
+                  {pkg.name}{" "}
+                  <span className="opacity-70 font-mono">({pkg.count})</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Danh sách câu hỏi Trắc nghiệm */}
         {subTab === "mcq" ? (
@@ -540,16 +621,13 @@ export function QuestionsTab({
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="rounded-md bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-xs font-bold text-amber-300">
-                        {item.package_name}
+                      <span className="rounded-md bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-xs font-bold text-amber-300 font-mono">
+                        #{String(idx + 1).padStart(2, "0")}
                       </span>
-                      <span className="text-xs text-slate-500 font-mono">
-                        Tình huống #{idx + 1}
-                      </span>
+                      <h3 className="text-base font-bold text-white">
+                        {item.title}
+                      </h3>
                     </div>
-                    <h3 className="text-base font-bold text-white">
-                      {item.title}
-                    </h3>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -767,40 +845,42 @@ export function QuestionsTab({
             </div>
 
             <div className="p-6 space-y-4 overflow-y-auto custom-scrollbar">
-              <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">
-                  Tên bộ đề (GoiCauHoi) *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editingScenario.package_name}
-                  onChange={(e) =>
-                    setEditingScenario({
-                      ...editingScenario,
-                      package_name: e.target.value,
-                    })
-                  }
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">
-                  Tiêu đề tình huống *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editingScenario.title}
-                  onChange={(e) =>
-                    setEditingScenario({
-                      ...editingScenario,
-                      title: e.target.value,
-                    })
-                  }
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div className="sm:col-span-3">
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">
+                    Tiêu đề hiển thị (VD: Câu 1, Câu 2...) *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="VD: Câu 1"
+                    value={editingScenario.title}
+                    onChange={(e) =>
+                      setEditingScenario({
+                        ...editingScenario,
+                        title: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">
+                    Thứ tự hiển thị
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={editingScenario.order_index}
+                    onChange={(e) =>
+                      setEditingScenario({
+                        ...editingScenario,
+                        order_index: Number(e.target.value) || 1,
+                      })
+                    }
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
               </div>
 
               <div>
@@ -1002,8 +1082,7 @@ export function QuestionsTab({
                   <thead>
                     <tr className="border-b border-slate-800 text-slate-400">
                       <th className="py-2 pr-3">Dòng</th>
-                      <th className="py-2 pr-3">Gói câu hỏi</th>
-                      <th className="py-2 pr-3">Tiêu đề</th>
+                      <th className="py-2 pr-3">Tiêu đề hiển thị</th>
                       <th className="py-2 pr-3">Nội dung</th>
                       <th className="py-2">Trạng thái</th>
                     </tr>
@@ -1015,9 +1094,6 @@ export function QuestionsTab({
                           {row.rowNumber}
                         </td>
                         <td className="py-2.5 pr-3 font-semibold text-amber-300 whitespace-nowrap">
-                          {row.package_name || "—"}
-                        </td>
-                        <td className="py-2.5 pr-3 font-semibold text-white">
                           {row.title || "—"}
                         </td>
                         <td className="py-2.5 pr-3 text-slate-300 max-w-md truncate">

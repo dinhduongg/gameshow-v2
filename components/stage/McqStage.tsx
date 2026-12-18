@@ -13,14 +13,14 @@ import {
   ArrowRight,
   BookOpenCheck,
   CheckCircle2,
-  Clock,
   Eye,
+  EyeOff,
   FolderKanban,
   Home,
-  Lock,
   LockOpen,
   Pause,
   Play,
+  Search,
   Trophy,
   XCircle,
 } from "lucide-react";
@@ -35,6 +35,7 @@ import type { CorrectAnswerKey, McqStep } from "@/lib/types";
 import { useStage } from "./StageContext";
 import { HudCorners, StageFrame } from "./StageFrame";
 import { StageHeaderHero } from "./StageHeaderHero";
+import { StagePackageGrid } from "./StagePackageGrid";
 import { StageTimerBox, setTimerRingProgress } from "./StageTimerBox";
 
 const OPTION_KEYS: CorrectAnswerKey[] = ["A", "B", "C", "D"];
@@ -68,6 +69,9 @@ export function McqStage() {
   const [displayedTime, setDisplayedTime] = useState<number | null>(null);
   const [timerRunning, setTimerRunning] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [hideLocked, setHideLocked] = useState(false);
+  const [showPkgSearch, setShowPkgSearch] = useState(false);
+  const [pkgSearch, setPkgSearch] = useState("");
   const remainingMsRef = useRef<number | null>(null);
   const timerRingRef = useRef<SVGRectElement | null>(null);
 
@@ -436,19 +440,59 @@ export function McqStage() {
         <ArrowLeft className="h-4 w-4" />
       </Link>
       {lockedPackages.mcq.length > 0 && (
+        <>
+          <button
+            type="button"
+            title={
+              hideLocked ? "Hiện lại các bộ đề đã thi" : "Ẩn các bộ đề đã thi"
+            }
+            onClick={() => setHideLocked((v) => !v)}
+            className={`inline-flex items-center justify-center h-9 w-9 rounded-xl border backdrop-blur-md transition cursor-pointer ${
+              hideLocked
+                ? "bg-cyan-500/25 border-cyan-400/60 text-cyan-200 opacity-100"
+                : "bg-black/35 hover:bg-black/60 border-white/15 text-white/90 opacity-65 hover:opacity-100"
+            }`}
+          >
+            {hideLocked ? (
+              <Eye className="h-4 w-4" />
+            ) : (
+              <EyeOff className="h-4 w-4" />
+            )}
+          </button>
+          <button
+            type="button"
+            title="Mở khóa toàn bộ bộ đề Trắc nghiệm"
+            onClick={() => {
+              if (
+                window.confirm("Mở khóa lại tất cả bộ đề Trắc nghiệm đã thi?")
+              ) {
+                resetLockedPackages("mcq");
+                setHideLocked(false);
+              }
+            }}
+            className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-black/35 hover:bg-black/60 border border-white/15 text-white/90 backdrop-blur-md transition opacity-65 hover:opacity-100 cursor-pointer"
+          >
+            <LockOpen className="h-4 w-4" />
+          </button>
+        </>
+      )}
+      {packages.length > 10 && (
         <button
           type="button"
-          title="Mở khóa toàn bộ bộ đề Trắc nghiệm"
+          title="Tìm nhanh bộ đề"
           onClick={() => {
-            if (
-              window.confirm("Mở khóa lại tất cả bộ đề Trắc nghiệm đã thi?")
-            ) {
-              resetLockedPackages("mcq");
-            }
+            setShowPkgSearch((v) => {
+              if (v) setPkgSearch("");
+              return !v;
+            });
           }}
-          className="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-black/35 hover:bg-black/60 border border-white/15 text-white/90 backdrop-blur-md transition opacity-65 hover:opacity-100 cursor-pointer"
+          className={`inline-flex items-center justify-center h-9 w-9 rounded-xl border backdrop-blur-md transition cursor-pointer ${
+            showPkgSearch
+              ? "bg-cyan-500/25 border-cyan-400/60 text-cyan-200 opacity-100"
+              : "bg-black/35 hover:bg-black/60 border-white/15 text-white/90 opacity-65 hover:opacity-100"
+          }`}
         >
-          <LockOpen className="h-4 w-4" />
+          <Search className="h-4 w-4" />
         </button>
       )}
     </div>
@@ -456,6 +500,8 @@ export function McqStage() {
 
   // MÀN HÌNH 1: CHỌN BỘ ĐỀ TRẮC NGHIỆM (HIỂN THỊ ĐẦY ĐỦ LOGO, TIÊU ĐỀ, SLOGAN)
   if (!activePackage) {
+    const isManyPackages = packages.length >= 7;
+
     return (
       <StageFrame
         settings={settings}
@@ -468,124 +514,43 @@ export function McqStage() {
         onToggleShortcuts={() => setShowShortcuts((v) => !v)}
         realtimeConnected={realtimeConnected}
       >
-        <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-7 max-w-6xl w-full mx-auto">
+        <div
+          className={`flex-1 min-h-0 flex flex-col items-center w-full mx-auto ${
+            isManyPackages
+              ? "max-w-7xl gap-3.5 justify-start"
+              : "max-w-6xl gap-6 justify-center"
+          }`}
+        >
           <StageHeaderHero
             settings={settings}
             compact
+            layout={isManyPackages ? "dense" : "stacked"}
             badgeText="THI TRẮC NGHIỆM"
           />
 
-          <div className="w-full flex-1 min-h-0 flex flex-col justify-center">
-            {loading ? (
-              <div className="text-center py-12 opacity-75">Đang tải...</div>
-            ) : packages.length === 0 ? (
-              <div
-                className="mx-auto max-w-md rounded-3xl border p-8 text-center backdrop-blur-md"
-                style={{
-                  backgroundColor: `${settings.card_color}cc`,
-                  borderColor: `${settings.accent_color}45`,
-                }}
-              >
-                <p className="text-lg font-semibold mb-4">Chưa có bộ đề nào</p>
-                <Link
-                  href="/admin"
-                  className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-slate-950 transition"
-                  style={{ backgroundColor: settings.accent_color }}
-                >
-                  Thêm bộ đề
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-h-[50vh] overflow-y-auto custom-scrollbar px-1 py-1">
-                {packages.map((pkg, idx) => {
-                  const isLocked = lockedPackages.mcq.includes(pkg.name);
-                  return (
-                    <button
-                      key={pkg.name}
-                      type="button"
-                      disabled={isLocked}
-                      onClick={() => startPackage(pkg.name)}
-                      className={`group relative overflow-hidden rounded-2xl border-2 p-6 text-left transition-all duration-200 backdrop-blur-md flex flex-col justify-between gap-5 ${
-                        isLocked
-                          ? "opacity-45 grayscale cursor-not-allowed"
-                          : "hover:-translate-y-1 hover:shadow-2xl cursor-pointer"
-                      }`}
-                      style={{
-                        backgroundColor: `${settings.card_color}d9`,
-                        borderColor: isLocked
-                          ? "rgba(255,255,255,0.16)"
-                          : `${settings.accent_color}55`,
-                        boxShadow: `0 12px 32px -10px rgba(0,0,0,0.5)`,
-                      }}
-                    >
-                      {!isLocked && (
-                        <div
-                          className="absolute -right-8 -top-8 h-28 w-28 rounded-full blur-2xl opacity-25 group-hover:opacity-55 transition-opacity"
-                          style={{ backgroundColor: settings.accent_color }}
-                        />
-                      )}
-                      <div className="relative flex items-center justify-between">
-                        <span
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-base font-extrabold border"
-                          style={{
-                            backgroundColor: isLocked
-                              ? "rgba(255,255,255,0.08)"
-                              : `${settings.accent_color}22`,
-                            borderColor: isLocked
-                              ? "rgba(255,255,255,0.2)"
-                              : `${settings.accent_color}55`,
-                            color: isLocked
-                              ? "rgba(255,255,255,0.65)"
-                              : settings.accent_color,
-                            fontFamily: getFontCss(settings.heading_font),
-                          }}
-                        >
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        {isLocked ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider">
-                            <Lock className="h-3.5 w-3.5" />
-                            Đã thi
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
-                            <Clock className="h-3.5 w-3.5" />
-                            {settings.mcq_duration}s
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="relative flex items-end justify-between gap-3">
-                        <div>
-                          <h3
-                            className="text-xl font-bold leading-snug mb-1"
-                            style={{
-                              fontFamily: getFontCss(settings.heading_font),
-                              color: settings.text_color,
-                            }}
-                          >
-                            {pkg.name}
-                          </h3>
-                          <p className="text-sm opacity-75">
-                            {pkg.items.length} câu hỏi
-                          </p>
-                        </div>
-                        {isLocked ? (
-                          <Lock className="h-5 w-5 shrink-0 opacity-65" />
-                        ) : (
-                          <ArrowRight
-                            className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1"
-                            style={{ color: settings.accent_color }}
-                          />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <StagePackageGrid
+            settings={settings}
+            items={packages.map((pkg) => ({
+              key: pkg.name,
+              lockKey: pkg.name,
+              title: pkg.name,
+              subtitle: `${pkg.items.length} câu hỏi`,
+            }))}
+            lockedKeys={lockedPackages.mcq}
+            loading={loading}
+            accentColor={settings.accent_color}
+            durationLabel={`${settings.mcq_duration}s`}
+            emptyLabel="Chưa có bộ đề nào"
+            emptyCtaLabel="Thêm bộ đề"
+            allLockedLabel="Tất cả bộ đề đã được thi xong"
+            searchPlaceholder="Gõ số hoặc tên bộ đề..."
+            hideLocked={hideLocked}
+            showSearch={showPkgSearch}
+            searchQuery={pkgSearch}
+            onSearchChange={setPkgSearch}
+            onCloseSearch={() => setShowPkgSearch(false)}
+            onSelectItem={startPackage}
+          />
         </div>
       </StageFrame>
     );

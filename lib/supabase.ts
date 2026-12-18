@@ -316,6 +316,26 @@ export async function deleteMcq(id: number): Promise<void> {
   if (error) throw new Error(`Không thể xóa câu hỏi: ${error.message}`);
 }
 
+export async function deleteMcqsByPackage(packageName: string): Promise<void> {
+  const target = packageName.trim();
+  const client = getSupabaseClient();
+  if (!client) {
+    const current = readLocal<McqQuestion[]>(LOCAL_KEYS.mcqs, DEMO_MCQS);
+    writeLocal(
+      LOCAL_KEYS.mcqs,
+      current.filter((item) => item.package_name.trim() !== target)
+    );
+    broadcastLocalUpdate("mcqs");
+    return;
+  }
+
+  const { error } = await client
+    .from("mcqs")
+    .delete()
+    .eq("package_name", target);
+  if (error) throw new Error(`Không thể xóa bộ đề: ${error.message}`);
+}
+
 export async function importMcqs(
   rows: Omit<McqInput, "id">[],
   mode: "append" | "replace"
@@ -446,6 +466,31 @@ export async function deleteScenario(id: number): Promise<void> {
 
   const { error } = await client.from("scenarios").delete().eq("id", id);
   if (error) throw new Error(`Không thể xóa tình huống: ${error.message}`);
+}
+
+export async function deleteScenariosByPackage(
+  packageName: string
+): Promise<void> {
+  const target = packageName.trim();
+  const client = getSupabaseClient();
+  if (!client) {
+    const current = readLocal<ScenarioQuestion[]>(
+      LOCAL_KEYS.scenarios,
+      DEMO_SCENARIOS
+    );
+    writeLocal(
+      LOCAL_KEYS.scenarios,
+      current.filter((item) => item.package_name.trim() !== target)
+    );
+    broadcastLocalUpdate("scenarios");
+    return;
+  }
+
+  const { error } = await client
+    .from("scenarios")
+    .delete()
+    .eq("package_name", target);
+  if (error) throw new Error(`Không thể xóa bộ tình huống: ${error.message}`);
 }
 
 export async function importScenarios(

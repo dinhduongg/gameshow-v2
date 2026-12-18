@@ -292,32 +292,32 @@ insert into public.scenarios (package_name, title, content, grading_guide, order
 select * from (
   values
     (
-      'Gói 1 - Công dân số',
-      'Hướng dẫn ông bà làm thủ tục hành chính trực tuyến tại nhà',
+      'Tình huống',
+      'Câu 1',
       'Ông nội năm nay 72 tuổi cần xin cấp lại giấy xác nhận cư trú nhưng ngại đi lại xa và lo lắng mình lớn tuổi không biết thao tác trên điện thoại. Gia đình bạn sẽ vận dụng các nền tảng chuyển đổi số như thế nào để hỗ trợ ông nhanh gọn, an toàn và giúp ông tự tin hơn với công nghệ?',
       E'1. Sử dụng ứng dụng VNeID (mức độ 2) hoặc Cổng Dịch vụ công Quốc gia (dichvucong.gov.vn) để nộp hồ sơ trực tuyến ngay tại nhà.\n2. Kiên nhẫn hướng dẫn ông từng bước trực quan (phóng to cỡ chữ, giải thích rõ quy trình tiếp nhận và theo dõi tiến độ hồ sơ online).\n3. Nếu cần hỗ trợ tại chỗ, có thể nhờ Tổ công nghệ số cộng đồng tại khu dân cư đồng hành.\n4. Thông điệp gắn kết gia đình: thế hệ trẻ dẫn dắt thế hệ lớn tuổi tiếp cận tiện ích số an toàn.',
       1
     ),
     (
-      'Gói 1 - Công dân số',
-      'Xây dựng thói quen quản lý chi tiêu số cho gia đình',
+      'Tình huống',
+      'Câu 2',
       'Cửa hàng tạp hóa nhỏ của gia đình vẫn ghi sổ tay và chỉ nhận tiền mặt, đôi khi nhầm lẫn tiền thừa hoặc khó kiểm soát doanh thu cuối tháng. Là thành viên trong gia đình, bạn đề xuất giải pháp chuyển đổi số đơn giản, ít tốn chi phí nào để áp dụng ngay?',
       E'1. Tạo mã thanh toán VietQR đặt tại quầy giúp khách thanh toán nhanh, tiền về thẳng tài khoản, có thông báo biến động số dư (hoặc loa báo chuyển khoản).\n2. Sử dụng ứng dụng ghi chép sổ thu chi / quản lý bán hàng miễn phí trên điện thoại.\n3. Phân công thành viên rà soát sao kê hằng ngày, kiểm tra giao dịch thực nhận trước khi giao hàng để tránh ảnh chụp chuyển khoản giả.',
       2
     ),
     (
-      'Gói 2 - An toàn không gian mạng',
-      'Cuộc gọi video giả mạo người thân nhờ chuyển tiền gấp',
+      'Tình huống',
+      'Câu 3',
       'Buổi tối, mẹ bạn bất ngờ nhận được cuộc gọi video từ tài khoản mạng xã hội của người bác ở xa. Hình ảnh hơi mờ, âm thanh rè nhưng đúng gương mặt và giọng nói của bác, báo đang gặp tai nạn cần chuyển gấp 15 triệu đồng vào một tài khoản mang tên người lạ. Mẹ bạn rất hoảng hốt và định mở app ngân hàng chuyển ngay. Gia đình bạn sẽ xử lý tình huống này ra sao?',
       E'1. Lập tức trấn an mẹ, TUYỆT ĐỐI KHÔNG chuyển tiền ngay vào tài khoản người lạ.\n2. Nhận diện dấu hiệu lừa đảo Deepfake: hình ảnh mờ giật, cuộc gọi ngắn, tạo áp lực tâm lý gấp gáp, tài khoản nhận tiền không trùng tên người thân.\n3. Kiểm chứng chéo: gọi lại trực tiếp bằng số điện thoại di động thường của bác hoặc gọi cho người thân sống cùng bác.\n4. Chặn, báo cáo tài khoản giả mạo và nhắc cả gia đình quy ước câu hỏi bí mật nội bộ khi có yêu cầu tài chính khẩn cấp.',
-      1
+      3
     ),
     (
-      'Gói 2 - An toàn không gian mạng',
-      'Bảo vệ con nhỏ trước tin nhắn trúng thưởng và link lạ trên mạng',
+      'Tình huống',
+      'Câu 4',
       'Con bạn học lớp 6 đang dùng máy tính bảng học trực tuyến thì nhận được tin nhắn từ người lạ gửi đường link "Nhận skin game miễn phí — Chỉ cần đăng nhập tài khoản Facebook của bố mẹ và nhập mã gửi về điện thoại". Con định bấm vào làm thử. Bạn sẽ xử lý và giáo dục con như thế nào?',
       E'1. Nhẹ nhàng dừng thao tác của con, không bấm vào đường link lạ, không quát mắng để con cởi mở chia sẻ lần sau.\n2. Giải thích cho con hiểu nguyên lý lừa đảo đánh cắp tài khoản (Phishing) và tác hại khi lộ mã OTP.\n3. Thiết lập tài khoản riêng cho trẻ trên thiết bị, bật chế độ kiểm soát phụ huynh (Family Link / Screen Time) và không lưu sẵn mật khẩu ngân hàng trên máy trẻ học.\n4. Thống nhất quy tắc gia đình "3 KHÔNG": Không bấm link lạ — Không chia sẻ thông tin cá nhân — Luôn hỏi bố mẹ trước khi tải ứng dụng mới.',
-      2
+      4
     )
 ) as seed(package_name, title, content, grading_guide, order_index)
 where not exists (select 1 from public.scenarios limit 1);
